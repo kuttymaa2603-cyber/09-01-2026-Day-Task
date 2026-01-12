@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>09-01 26 Task (1-50)</title>
+<style>
+body{font-family:Arial;padding:20px;}
+section{margin-bottom:35px;padding:15px;border:1px solid #ccc;}
+input,textarea,button{padding:8px;margin:5px 0;width:100%;}
+.valid{border:2px solid green;}
+.invalid{border:2px solid red;}
+.tooltip{display:none;font-size:12px;color:#555;}
+.highlight{background:yellow;}
+.progress{height:10px;background:green;width:0;}
+.fixed{position:fixed;top:0;right:0;background:#000;color:#fff;padding:5px;}
+</style>
+</head>
+
+<body>
+<div class="fixed" id="scrollPercent">0%</div>
+
+<h1>Real-Time UI Interactions (1–50)</h1>
+
+<section>
+<h3>1–6 Inputs</h3>
+<input id="text" placeholder="Type here">
+<p>Chars: <span id="count">0</span></p>
+<p id="emptyErr" style="color:red"></p>
+<button id="submit" disabled>Submit</button>
+</section>
+
+<section>
+<h3>7–9 Mouse & Validation</h3>
+<p id="mouse">X:0 Y:0</p>
+<input id="email" placeholder="Email">
+</section>
+
+<section>
+<h3>10 Password Strength</h3>
+<input id="pwd" type="password">
+<p id="strength"></p>
+</section>
+
+<section>
+<h3>11–12 Timer & Clock</h3>
+<p id="counter">0</p>
+<p id="clock"></p>
+</section>
+
+<section>
+<h3>13–15 Text Events</h3>
+<textarea id="area" maxlength="50"></textarea>
+<p>Remaining: <span id="remain">50</span></p>
+<p id="caps"></p>
+</section>
+
+<section>
+<h3>16–18 Transform & Range</h3>
+<input id="upper">
+<input type="range" id="range" min="0" max="100">
+<p>Value: <span id="rval">0</span></p>
+</section>
+
+<section>
+<h3>19–21 Button & Status</h3>
+<button id="press">Press Me</button>
+<p id="status"></p>
+</section>
+
+<section>
+<h3>22–24 Search & Title</h3>
+<input id="search" placeholder="Search fruit">
+<ul id="list">
+<li>Apple</li><li>Banana</li><li>Orange</li>
+</ul>
+</section>
+
+<section>
+<h3>25–30 Typing & Storage</h3>
+<input id="save">
+<p id="stopMsg"></p>
+</section>
+
+<section>
+<h3>31–35 Status & Speed</h3>
+<p id="online"></p>
+<p id="timeSpent">0s</p>
+<p id="speed"></p>
+</section>
+
+<section>
+<h3>36–40 Responsive & Tooltip</h3>
+<div id="resize">Resize window</div>
+<span onmouseover="tip.style.display='block'" onmouseout="tip.style.display='none'">
+Hover me
+</span>
+<p class="tooltip" id="tip">Tooltip text</p>
+</section>
+
+<section>
+<h3>41–45 Calculation</h3>
+<input id="n1" type="number">
+<input id="n2" type="number">
+<p>Result: <span id="res">0</span></p>
+</section>
+
+<section>
+<h3>46–50 Advanced</h3>
+<button id="lock">Submit</button>
+<p id="last"></p>
+</section>
+
+<script>
+/* 1–6 */
+text.oninput=()=>{
+count.textContent=text.value.length;
+text.style.borderColor="blue";
+emptyErr.textContent=text.value?"":"Required";
+submit.disabled=!text.value;
+}
+
+/* 7 */
+onmousemove=e=>mouse.textContent=`X:${e.clientX} Y:${e.clientY}`;
+
+/* 8 */
+onscroll=()=>{
+document.body.style.background=`hsl(${scrollY%360},50%,95%)`;
+scrollPercent.textContent=Math.round((scrollY/(document.body.scrollHeight-innerHeight))*100)+"%";
+}
+
+/* 9 */
+email.oninput=()=>email.className=email.value.includes("@")?"valid":"invalid";
+
+/* 10 */
+pwd.oninput=()=>strength.textContent=pwd.value.length<6?"Weak":"Strong";
+
+/* 11 */
+setInterval(()=>counter.textContent++,1000);
+
+/* 12 */
+setInterval(()=>clock.textContent=new Date().toLocaleTimeString(),1000);
+
+/* 13–15 */
+area.oninput=e=>{
+remain.textContent=50-area.value.length;
+area.style.color=area.value.length>20?"red":"black";
+}
+area.onkeyup=e=>caps.textContent=e.getModifierState("CapsLock")?"Caps ON":"";
+
+/* 16 */
+upper.oninput=()=>upper.value=upper.value.toUpperCase();
+
+/* 17 */
+upper.onfocus=()=>tip.style.display="block";
+upper.onblur=()=>tip.style.display="none";
+
+/* 18 */
+range.oninput=()=>rval.textContent=range.value;
+
+/* 19 */
+press.onmousedown=()=>press.style.background="red";
+press.onmouseup=()=>press.style.background="";
+
+/* 20–21 */
+submit.onclick=()=>{
+status.textContent="Loading...";
+setTimeout(()=>status.textContent="Success!",1000);
+}
+
+/* 22–24 */
+search.oninput=()=>{
+document.title=search.value;
+[...list.children].forEach(li=>{
+li.style.display=li.textContent.toLowerCase().includes(search.value.toLowerCase())?"":"none";
+});
+}
+
+/* 25–30 */
+let t;
+save.oninput=()=>{
+clearTimeout(t);
+localStorage.setItem("data",save.value);
+t=setTimeout(()=>stopMsg.textContent="Stopped typing",800);
+}
+save.value=localStorage.getItem("data")||"";
+
+/* 31 */
+online.textContent=navigator.onLine?"Online":"Offline";
+ononline=()=>online.textContent="Online";
+onoffline=()=>online.textContent="Offline";
+
+/* 34 */
+let sec=0;setInterval(()=>timeSpent.textContent=++sec+"s",1000);
+
+/* 35 */
+let chars=0;
+document.onkeypress=()=>speed.textContent=++chars+" chars";
+
+/* 36 */
+onresize=()=>resize.textContent=innerWidth<600?"Mobile":"Desktop";
+
+/* 41–45 */
+[n1,n2].forEach(i=>i.oninput=()=>res.textContent=+n1.value + +n2.value);
+
+/* 46 */
+lock.onclick=()=>{
+lock.disabled=true;
+setTimeout(()=>lock.disabled=false,1500);
+}
+
+/* 47 */
+document.onclick=()=>last.textContent="Last activity: "+new Date().toLocaleTimeString();
+
+/* 48 */
+document.onvisibilitychange=()=>alert(document.hidden?"Tab Hidden":"Tab Active");
+
+/* 49 */
+onbeforeunload=e=>e.returnValue="Unsaved data";
+
+/* 50 */
+press.onclick=()=>document.body.style.fontSize="18px";
+</script>
+
+</body>
+</html>
